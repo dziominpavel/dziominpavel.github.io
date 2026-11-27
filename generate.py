@@ -641,14 +641,26 @@ def collect_web_projects(entries: list[dict], token: str | None = None,
                       f"веб-приложение {slug!r} пропущено", file=sys.stderr)
                 continue
 
-        # Дата обновления: updated из объявленного файла данных (Benchmark),
-        # иначе — дата последнего коммита папки web/ источника (для build —
-        # HEAD клона без запроса коммит-даты web/, D4).
-        # Fallback: HEAD клона -> дата сборки + WARN. Дата сборки здесь —
-        # последний шаг, а не значение по умолчанию.
+        # Дата обновления. Для записи со сборкой (`build:`) источник
+        # обновляется любым коммитом приложения, поэтому дата — HEAD клона;
+        # data: остаётся только источником данных страницы. Для записи без
+        # build: с data: дата — updated файла данных, иначе — коммит web/.
+        # Fallback: дата сборки + WARN.
         date: str | None = None
         data_file = entry.get("data")
-        if data_file:
+        if build:
+            date = head_commit_date(project_dir)
+            if date is None:
+                print(f"[WARN] {slug}: дату HEAD клона получить не удалось — "
+                      f"дата берётся как дата сборки", file=sys.stderr)
+                date = datetime.now(timezone.utc).date().isoformat()
+            if data_file:
+                data_path = os.path.join(project_dir, *data_file.split("/"))
+                if not os.path.isfile(data_path):
+                    print(f"[WARN] {slug}: файл данных {data_file} в источнике "
+                          f"нет — не копируется", file=sys.stderr)
+                    data_file = None
+        elif data_file:
             data_path = os.path.join(project_dir, *data_file.split("/"))
             if os.path.isfile(data_path):
                 try:
@@ -675,17 +687,10 @@ def collect_web_projects(entries: list[dict], token: str | None = None,
                 date = datetime.now(timezone.utc).date().isoformat()
         else:
             data_file = None
-            # Для записи со сборкой коммит-дата web/ не запрашивается (папки
-            # может не быть): дата карточки — HEAD клона источника (D4).
-            if build:
-                date = head_commit_date(project_dir)
-                date_source = "дату HEAD клона"
-            else:
-                date = (fetch_web_commit_date(entry["repo"], token)
-                        or head_commit_date(project_dir))
-                date_source = "коммит-дату web/"
+            date = (fetch_web_commit_date(entry["repo"], token)
+                    or head_commit_date(project_dir))
             if date is None:
-                print(f"[WARN] {slug}: {date_source} получить не удалось — "
+                print(f"[WARN] {slug}: коммит-дату web/ получить не удалось — "
                       f"дата берётся как дата сборки", file=sys.stderr)
                 date = datetime.now(timezone.utc).date().isoformat()
 

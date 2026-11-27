@@ -514,6 +514,7 @@ def test_web_build_command_success():
             extra={"web/index.html": "СТАРОЕ",
                    "icon.txt": "",
                    "data/index.json": json.dumps({"updated": "2026-10-03T00:00:00Z"})})
+        gen.head_commit_date = lambda project_dir: "2026-10-04T00:00:00Z"
         gen.fetch_path_commit_date = (
             lambda repo, path, token=None: "2026-10-03T00:00:00Z")
         fetch_web_calls: list[str] = []
@@ -528,7 +529,7 @@ def test_web_build_command_success():
         assert "WARN" not in err.getvalue(), err.getvalue()
         assert len(cards) == 1, cards
         card = cards[0]
-        assert card["date"] == "2026-10-03T00:00:00Z"  # updated из data
+        assert card["date"] == "2026-10-04T00:00:00Z"  # HEAD клона, не updated
         assert card["icon"] == "icon.svg"  # иконка найдена в каталоге вывода
         assert card["data_file"] == "data/index.json"
         assert fetch_web_calls == []  # коммит-дата web/ не запрашивается
