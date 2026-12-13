@@ -27,7 +27,7 @@ web:
   benchmark:
     repo: dziominpavel/Benchmark
     title: Benchmark
-    description: "ELO-рейтинг языковых моделей под мои задачи: качество определяется на примере приложения VoiceMind (задача T-001 — поиск багов). Полный слепок консоли — рейтинг, история, аналитика, настройки — в браузере, только просмотр."
+    description: "Личный рейтинг языковых моделей по публичным оценкам Artificial Analysis: итоговый балл с весами под мой стек задач. Полный слепок консоли — рейтинг и страницы моделей — в браузере, только просмотр."
     build: python tools/export_web.py  # полный read-only слепок консоли (change static-mirror-export)
     data: data/index.json  # копируется рядом со страницей; дата карточки — из updated
   instagram-tracker:
