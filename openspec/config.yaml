@@ -21,6 +21,7 @@ context: |
   единый размер), version (MAJOR.MINOR.PATCH), dist/ (gitignored, staging).
   В сторе: registry.yaml (список репозиториев, ключ = слаг [a-z0-9-]),
   templates/, static/, generate.py.
+  Архивация change: дельту всегда синхронизировать в основные спеки перед архивом; вариант «без синхронизации» не предлагать (кроме sync-blocked с объяснением).
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
