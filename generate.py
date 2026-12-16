@@ -850,7 +850,7 @@ def buttons_html(card: dict, *, big: bool = False) -> str:
 
 
 def _card_article(*, platforms: str, head: str, chips: str, desc: str,
-                  stats: str, actions: str) -> str:
+                  stats: str, actions: str, detail: str = "") -> str:
     """Единый скелет карточки каталога: head → chips → desc → [stats] → actions.
 
     Один билдер и для скачиваемых (card_html), и для web (web_card_html):
@@ -860,7 +860,10 @@ def _card_article(*, platforms: str, head: str, chips: str, desc: str,
     счётчика скачиваний нет) — строка статистики не выводится вовсе,
     а не рисуется пустой параграф."""
     stats_html = f'\n      <p class="card-stats">{stats}</p>' if stats else ""
-    return f"""    <article class="card" data-platforms="{esc(platforms)}">
+    # data-detail — только у скачиваемых карточек: маркер для card-modal.js,
+    # что в увеличенной карточке нужна ссылка «Подробнее» на /<slug>/.
+    detail_attr = f' data-detail="{esc(detail)}"' if detail else ""
+    return f"""    <article class="card" data-platforms="{esc(platforms)}"{detail_attr}>
       {head}
       <div class="chips">{chips}</div>
       <p class="card-desc">{esc(desc)}</p>{stats_html}
@@ -877,7 +880,9 @@ def card_html(card: dict) -> str:
         for p in card["platforms"]
     )
     repo_url = esc(f"https://github.com/{card['repo']}")
-    head = f"""<a class="card-head" href="{esc(card['slug'])}/">
+    # Один URL страницы приложения: шапка в сетке и data-detail модалки («Подробнее»).
+    detail_url = f"{card['slug']}/"
+    head = f"""<a class="card-head" href="{esc(detail_url)}">
         {app_icon_html(card, 'card-icon', '64')}
         <span class="card-title">
           <span class="card-name">{esc(store['name'])}</span>
@@ -893,7 +898,7 @@ def card_html(card: dict) -> str:
            title="Исходники на GitHub">{SOURCES_SVG}</a>"""
     return _card_article(platforms=" ".join(card["platforms"]), head=head,
                          chips=chips, desc=store["description"], stats=stats,
-                         actions=actions)
+                         actions=actions, detail=detail_url)
 
 
 def web_icon_html(web_card: dict) -> str:
@@ -1107,7 +1112,11 @@ INDEX_TEMPLATE = """    <section class="hero">
     <div class="grid">
 {cards}
     </div>
-    <p class="empty" id="empty-state" hidden>Под эту платформу пока нет приложений.</p>"""
+    <p class="empty" id="empty-state" hidden>Под эту платформу пока нет приложений.</p>
+    <dialog id="card-dialog" class="card-dialog" aria-label="Приложение подробно">
+      <button class="icon-btn card-dialog-close" id="card-dialog-close" type="button" aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="card-dialog-content"></div>
+    </dialog>"""
 
 APP_TEMPLATE = """    <nav class="crumbs"><a href="{root}">Главная</a> / {name}</nav>
     <div class="app">
@@ -1257,7 +1266,8 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
                            description="Каталог готовых приложений: версии, размеры и кнопки "
                                        "скачивания из GitHub Releases.",
                            canonical=f"{SITE_URL}/", content=index, root="",
-                           scripts='<script src="static/js/filter.js" defer></script>'))
+                           scripts='<script src="static/js/filter.js" defer></script>\n'
+                                   '<script src="static/js/card-modal.js" defer></script>'))
 
     # --- страницы приложений ----------------------------------------------
     for card in cards:

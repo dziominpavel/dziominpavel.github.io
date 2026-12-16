@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from generate import (  # noqa: E402
     MAX_RELEASE_PAGES,
     SITE_URL,
+    card_html,
     collect_projects,
     collect_web_projects,
     detect_platforms,
@@ -38,6 +39,7 @@ from generate import (  # noqa: E402
     sort_by_date,
     sum_download_count,
     validate_project,
+    web_card_html,
 )
 
 
@@ -1394,6 +1396,43 @@ def test_collect_downloads_aggregate_and_fallback():
     print("ok: downloads — агрегат по всем релизам, fallback на последний при сбое")
 
 
+def test_card_detail_modal_markup():
+    """1.1/1.2: data-detail только у нативных; dialog и card-modal.js только на главной."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = make_project(tmp, screenshots=0)
+        card = _fake_release_card("fogmap", "2026-05-01T10:00:00Z", proj)
+        card["store"]["icon"] = "assets/icon.png"
+        card["screenshots"] = []
+
+        # 1.1: атрибут data-detail — маркер ссылки «Подробнее» для card-modal.js
+        assert 'data-detail="fogmap/"' in card_html(card)
+        web_html = web_card_html({
+            "slug": "demo-web", "title": "Demo", "description": "Веб-демо.",
+            "date": "2026-01-15T00:00:00Z", "icon": None, "repo": "demo/Web",
+        })
+        assert "data-detail" not in web_html, web_html
+
+        os.chdir(root)
+        try:
+            out = os.path.join(tmp, "site")
+            render_site([card], [], out)
+        finally:
+            os.chdir(cwd)
+        with open(os.path.join(out, "index.html"), encoding="utf-8") as fh:
+            home = fh.read()
+        # 1.2: ровно один dialog на главной + скрипт подключён только к ней
+        assert home.count('<dialog id="card-dialog"') == 1, home.count("card-dialog")
+        assert 'id="card-dialog-close"' in home
+        assert 'static/js/card-modal.js' in home
+        with open(os.path.join(out, "fogmap", "index.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        assert "card-dialog" not in page
+        assert "card-modal.js" not in page
+    print("ok: data-detail только у нативных; dialog/card-modal.js только на главной")
+
+
 if __name__ == "__main__":
     test_validate_ok()
     test_validate_broken_no_crash()
@@ -1424,4 +1463,5 @@ if __name__ == "__main__":
     test_fetch_all_releases_pagination_draft_and_failure()
     test_sum_download_count_multiple_releases()
     test_collect_downloads_aggregate_and_fallback()
+    test_card_detail_modal_markup()
     print("ALL PASS")

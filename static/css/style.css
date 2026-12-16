@@ -488,6 +488,29 @@ p { margin: 0 0 var(--sp-3); }
   color: inherit;
 }
 
+/* Stretched-link (2.1): псевдоэлемент шапки накрывает всю карточку, поэтому
+ * клик по любой неинтерактивной области = клик по .card-head. Кнопки
+ * действий подняты над ним (z-index: 2 > 1) и работают напрямую. Без JS
+ * этот же клик уводит на страницу приложения, как раньше вела только шапка. */
+.grid .card-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Фокус с клавиатуры подсвечивает карточку целиком, а не только шапку:
+ * кольцо рисуется по растянутой области клика, кольцо самой шапки гасится,
+ * чтобы не было двух рамок сразу. */
+.grid .card:has(.card-head:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.grid .card:has(.card-head:focus-visible) .card-head {
+  outline: none;
+}
+
 .card-icon,
 .app-icon {
   border-radius: 14px;
@@ -496,7 +519,8 @@ p { margin: 0 0 var(--sp-3); }
 }
 
 .card-icon { width: 56px; height: 56px; flex: none; }
-.app-icon { width: 96px; height: 96px; flex: none; }
+.app-icon,
+.card-expanded .card-icon { width: 96px; height: 96px; flex: none; }
 
 .card-title { display: flex; flex-direction: column; min-width: 0; }
 
@@ -579,11 +603,16 @@ p { margin: 0 0 var(--sp-3); }
 }
 
 .letter-64 { width: 56px; height: 56px; font-size: 26px; }
-.letter-96 { width: 96px; height: 96px; font-size: 44px; }
+.letter-96,
+.card-expanded .letter-64 { width: 96px; height: 96px; font-size: 44px; }
 
 /* --- кнопки --------------------------------------------------------------- */
 
+/* position/z-index: кнопки должны лежать выше stretched-link псевдоэлемента
+ * шапки (z-index: 1), иначе клик по кнопке уйдёт в шапку карточки. */
 .card-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
@@ -677,6 +706,85 @@ p { margin: 0 0 var(--sp-3); }
   padding: var(--sp-8) var(--sp-4);
   border: 1px dashed var(--border-strong);
   border-radius: var(--r-md);
+}
+
+/* --- увеличенная карточка (dialog, 2.2) ------------------------------------ */
+/* Один нативный <dialog> на главной; внутрь клонируется карточка сетки с
+ * модификатором .card-expanded (card-modal.js). Затемнение — ::backdrop,
+ * Esc/инертный фон — нативные showModal(). */
+
+.card-dialog {
+  --dialog-gutter: var(--sp-8);
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  width: min(760px, calc(100vw - var(--dialog-gutter)));
+  overflow: visible;
+}
+
+.card-dialog::backdrop {
+  background: rgba(4, 6, 12, 0.66);
+  backdrop-filter: blur(3px);
+}
+
+.card-dialog[open] { animation: dialog-in var(--dur) var(--ease); }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.card-dialog-content {
+  max-height: calc(100dvh - var(--dialog-gutter));
+  overflow-y: auto;
+  border-radius: var(--r-md);
+}
+
+.card-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  height: 44px;
+}
+
+/* Клон карточки в диалоге: крупнее, без clamp и без hover-подъёма сетки.
+ * Stretched-link действует только в .grid, поэтому клону он не мешает. */
+.card-expanded {
+  padding: var(--sp-8);
+  gap: var(--sp-4);
+  animation: none;
+}
+
+.card-expanded:hover,
+.card-expanded:focus-within {
+  transform: none;
+}
+
+.card-expanded .card-name {
+  font-size: var(--fs-xl);
+  white-space: normal;
+}
+
+.card-expanded .card-desc {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .card-dialog {
+    --dialog-gutter: var(--sp-6);
+    width: calc(100vw - var(--dialog-gutter));
+  }
+
+  .card-dialog-content { max-height: calc(100dvh - var(--dialog-gutter)); }
+
+  .card-expanded { padding: var(--sp-5); }
 }
 
 /* --- страница приложения --------------------------------------------------- */
