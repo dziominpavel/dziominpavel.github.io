@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Генератор статики витрины «Мои приложения» (Python, без фреймворков).
+"""Генератор статики витрины «AppMarket» (Python, без фреймворков).
 
 Источники данных:
 - registry.yaml   — реестр проектов (слаг -> репозиторий);
@@ -1071,7 +1071,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 <body>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="{root}"><img class="brand-mark" src="{root}static/img/logo.png" alt="" width="30" height="30"><span class="brand-text">Мои приложения</span></a>
+      <a class="brand" href="{root}"><img class="brand-mark" src="{root}static/img/logo.png" alt="" width="30" height="30"><span class="brand-text">AppMarket</span></a>
       <nav class="site-nav" aria-label="Навигация">
         <a href="{root}">Главная</a>
         <a href="{root}about/">О проекте</a>
@@ -1099,7 +1099,7 @@ INDEX_TEMPLATE = """    <section class="hero">
       <div class="hero-text">
         <div class="hero-title">
           <img class="hero-logo" src="static/img/logo.png" alt="" width="96" height="96">
-          <h1>Мои приложения</h1>
+          <h1>AppMarket</h1>
         </div>
         <p class="lead">Каталог бесплатных приложений: Android, Windows и веб. Скачивайте готовые сборки.</p>
       </div>
@@ -1147,7 +1147,7 @@ APP_TEMPLATE = """    <nav class="crumbs"><a href="{root}">Главная</a> / 
 ABOUT_TEMPLATE = """    <div class="about-body">
       <nav class="crumbs"><a href="{root}">Главная</a> / О проекте</nav>
       <h1>О проекте</h1>
-      <p class="lead">«Мои приложения» — бесплатный каталог приложений:
+      <p class="lead">«AppMarket» — бесплатный каталог приложений:
       описания, системные требования, скриншоты и кнопки скачивания.</p>
       <h2>Обо мне</h2>
       <div class="author">
@@ -1262,7 +1262,7 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
                                   android=n_android, windows=n_windows,
                                   web_filter=web_filter)
     write_page(os.path.join(out_dir, "index.html"),
-               render_page(title="Мои приложения — каталог для скачивания",
+               render_page(title="AppMarket — каталог для скачивания",
                            description="Каталог готовых приложений: версии, размеры и кнопки "
                                        "скачивания из GitHub Releases.",
                            canonical=f"{SITE_URL}/", content=index, root="",
@@ -1313,8 +1313,8 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
 
     # --- «О проекте» --------------------------------------------------------
     write_page(os.path.join(out_dir, "about", "index.html"),
-               render_page(title="О проекте — Мои приложения",
-                           description="О каталоге «Мои приложения»: бесплатные "
+               render_page(title="О проекте — AppMarket",
+                           description="О каталоге «AppMarket»: бесплатные "
                                        "приложения для Android, Windows и веба, "
                                        "принципы разработки и контакты автора.",
                            canonical=f"{SITE_URL}/about/", content=ABOUT_TEMPLATE.format(
@@ -1345,7 +1345,7 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
 # ==========================================================================
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Генератор витрины «Мои приложения»")
+    parser = argparse.ArgumentParser(description="Генератор витрины «AppMarket»")
     parser.add_argument("--json", action="store_true",
                         help="вывести собранные карточки в JSON и выйти")
     parser.add_argument("--out", default=DEFAULT_OUT_DIR, help="каталог вывода (по умолчанию _site)")
