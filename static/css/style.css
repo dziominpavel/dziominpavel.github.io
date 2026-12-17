@@ -473,8 +473,11 @@ p { margin: 0 0 var(--sp-3); }
 .grid .card:nth-child(8) { animation-delay: 315ms; }
 .grid .card:nth-child(9) { animation-delay: 360ms; }
 
-.card:hover,
-.card:focus-within {
+/* Подъём — только hover-эффект. :focus-within здесь нельзя: после закрытия
+ * увеличенной карточки фокус возвращается на шапку (card-modal.js), и плитка
+ * оставалась приподнятой навсегда. Фокус с клавиатуры показывает кольцо
+ * .card:has(.card-head:focus-visible) ниже. */
+.card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-2);
@@ -757,8 +760,7 @@ p { margin: 0 0 var(--sp-3); }
   animation: none;
 }
 
-.card-expanded:hover,
-.card-expanded:focus-within {
+.card-expanded:hover {
   transform: none;
 }
 
