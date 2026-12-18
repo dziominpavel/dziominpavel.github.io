@@ -68,6 +68,7 @@ def main(root: str = "_site") -> int:
                 "meta description": 'name="description"' in text,
                 "og:title": "og:title" in text,
                 "og:image": 'property="og:image"' in text,
+                "og:image:width": 'property="og:image:width"' in text,
                 "viewport": 'name="viewport"' in text,
                 "favicon": 'rel="icon"' in text,
                 "nav: О проекте": "О проекте" in text,

@@ -43,6 +43,8 @@ SITE_URL = "https://dziominpavel.github.io"
 # Картинка превью ссылки (og:image): Telegram и прочие берут её из meta-тегов
 # страницы — без неё превью остаётся текстовым, иконку страницы не показывают.
 OG_IMAGE_URL = f"{SITE_URL}/static/img/og-image.png"
+OG_IMAGE_WIDTH = 1200
+OG_IMAGE_HEIGHT = 630
 STOREFRONT_VERSION_PATH = "version"
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 GOATCOUNTER_SITE_ID = "dziominpavel"  # аккаунт владельца (задача 5.3)
@@ -1064,7 +1066,11 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="{og_type}">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:site_name" content="AppMarket">
   <meta property="og:image" content="{og_image}">
+  <meta property="og:image:width" content="{og_image_width}">
+  <meta property="og:image:height" content="{og_image_height}">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:alt" content="AppMarket">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{og_image}">
@@ -1203,6 +1209,8 @@ def render_page(*, title: str, description: str, canonical: str, content: str,
         canonical=esc(canonical),
         og_type=og_type,
         og_image=esc(og_image),
+        og_image_width=OG_IMAGE_WIDTH,
+        og_image_height=OG_IMAGE_HEIGHT,
         root=root,
         content=content,
         analytics=analytics_html(),

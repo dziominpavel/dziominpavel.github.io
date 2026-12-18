@@ -1453,6 +1453,8 @@ def test_og_image_preview():
             with open(os.path.join(out, rel), encoding="utf-8") as fh:
                 page = fh.read()
             assert expected in page, rel
+            assert '<meta property="og:image:width" content="1200">' in page, rel
+            assert '<meta property="og:image:height" content="630">' in page, rel
             assert ('<meta name="twitter:card" '
                     'content="summary_large_image">') in page, rel
         og_file = os.path.join(out, "static", "img", "og-image.png")

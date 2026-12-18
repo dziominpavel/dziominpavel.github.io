@@ -24,6 +24,8 @@ STORE_PAGE = """<!DOCTYPE html>
 <meta name="description" content="Описание.">
 <meta property="og:title" content="Название">
 <meta property="og:image" content="https://dziominpavel.github.io/static/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="static/style.css">
