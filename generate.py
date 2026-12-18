@@ -1279,9 +1279,9 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
                                   android=n_android, windows=n_windows,
                                   web_filter=web_filter)
     write_page(os.path.join(out_dir, "index.html"),
-               render_page(title="AppMarket — бесплатные приложения для Android, Windows и веба",
-                           description="Бесплатные приложения для Android, Windows и веба: карты, музыка, "
-                                       "финансы, тренировки и инструменты на каждый день. "
+               render_page(title="AppMarket — бесплатные приложения для Android, для Windows и веб-приложения",
+                           description="Бесплатные приложения для Android, для Windows и веб-приложения: "
+                                       "карты, музыка, финансы, тренировки и полезные инструменты. "
                                        "Скачайте нужное в один клик.",
                            canonical=f"{SITE_URL}/", content=index, root="",
                            scripts='<script src="static/js/filter.js" defer></script>\n'
@@ -1333,7 +1333,7 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
     write_page(os.path.join(out_dir, "about", "index.html"),
                render_page(title="О проекте — AppMarket",
                            description="О каталоге «AppMarket»: бесплатные "
-                                       "приложения для Android, Windows и веба, "
+                                       "приложения для Android, для Windows и веб-приложения, "
                                        "принципы разработки и контакты автора.",
                            canonical=f"{SITE_URL}/about/", content=ABOUT_TEMPLATE.format(
                                root="../", version=storefront_version_html()),
