@@ -1433,6 +1433,39 @@ def test_card_detail_modal_markup():
     print("ok: data-detail только у нативных; dialog/card-modal.js только на главной")
 
 
+def test_og_image_preview():
+    """Превью ссылки: og:image на всех store-страницах + файл картинки в _site."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = make_project(tmp, screenshots=0)
+        card = _fake_release_card("fogmap", "2026-05-01T10:00:00Z", proj)
+        os.chdir(root)
+        try:
+            out = os.path.join(tmp, "site")
+            render_site([card], [], out)
+        finally:
+            os.chdir(cwd)
+        expected = (f'<meta property="og:image" '
+                    f'content="{SITE_URL}/static/img/og-image.png">')
+        for rel in ("index.html", os.path.join("fogmap", "index.html"),
+                    os.path.join("about", "index.html")):
+            with open(os.path.join(out, rel), encoding="utf-8") as fh:
+                page = fh.read()
+            assert expected in page, rel
+            assert ('<meta name="twitter:card" '
+                    'content="summary_large_image">') in page, rel
+        og_file = os.path.join(out, "static", "img", "og-image.png")
+        assert os.path.isfile(og_file), og_file
+        with Image.open(og_file) as im:
+            assert im.format == "PNG" and im.size == (1200, 630), (im.format, im.size)
+        # Favicon после переименования — буква A, а не «М» от старого имени.
+        with open(os.path.join(out, "favicon.svg"), encoding="utf-8") as fh:
+            favicon = fh.read()
+        assert ">A</text>" in favicon, favicon
+    print("ok: og:image превью на главной/приложении/о проекте, PNG 1200x630 в _site")
+
+
 if __name__ == "__main__":
     test_validate_ok()
     test_validate_broken_no_crash()
@@ -1464,4 +1497,5 @@ if __name__ == "__main__":
     test_sum_download_count_multiple_releases()
     test_collect_downloads_aggregate_and_fallback()
     test_card_detail_modal_markup()
+    test_og_image_preview()
     print("ALL PASS")

@@ -23,6 +23,7 @@ STORE_PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="description" content="Описание.">
 <meta property="og:title" content="Название">
+<meta property="og:image" content="https://dziominpavel.github.io/static/img/og-image.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="static/style.css">
@@ -59,6 +60,9 @@ def _make_site(root: pathlib.Path, *, store_page: str = STORE_PAGE,
     _write(root / "apps" / "demo" / "index.html", app_page)
     _write(root / "apps" / "demo" / "deep" / "index.html", deep_page)
     _write(root / "favicon.svg", FAVICON)
+    og_image = root / "static" / "img" / "og-image.png"
+    og_image.parent.mkdir(parents=True, exist_ok=True)
+    og_image.write_bytes(b"\x89PNG\r\n\x1a\n")
     urls = sitemap_urls or [f"{SITE}/", f"{SITE}/about/", f"{SITE}/apps/demo/"]
     entries = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
     _write(root / "sitemap.xml",
@@ -118,14 +122,21 @@ def test_app_page_scope():
 
 
 def test_store_page_full_chrome():
-    """У store-страницы пропавший theme.js/og:title — FAIL."""
+    """У store-страницы пропавший theme.js/og:title/og:image — FAIL."""
     with tempfile.TemporaryDirectory() as tmp:
         broken = STORE_PAGE.replace("static/js/theme.js", "static/js/app.js")
         root = _make_site(pathlib.Path(tmp), store_page=broken)
         code, out = _run(root)
         assert code == 1, out
         assert "нет обязательного блока: theme.js" in out
-    print("ok: store-странице без theme.js — FAIL")
+
+        no_og = STORE_PAGE.replace('property="og:image"', 'property="og:missing"')
+        root2 = pathlib.Path(tmp) / "no-og-image"
+        _make_site(root2, store_page=no_og)
+        code2, out2 = _run(root2)
+        assert code2 == 1, out2
+        assert "нет обязательного блока: og:image" in out2
+    print("ok: store-странице без theme.js/og:image — FAIL")
 
 
 def test_sitemap_scope():

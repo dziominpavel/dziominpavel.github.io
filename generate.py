@@ -40,6 +40,9 @@ import yaml
 REGISTRY_PATH = "registry.yaml"
 DEFAULT_OUT_DIR = "_site"
 SITE_URL = "https://dziominpavel.github.io"
+# Картинка превью ссылки (og:image): Telegram и прочие берут её из meta-тегов
+# страницы — без неё превью остаётся текстовым, иконку страницы не показывают.
+OG_IMAGE_URL = f"{SITE_URL}/static/img/og-image.png"
 STOREFRONT_VERSION_PATH = "version"
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 GOATCOUNTER_SITE_ID = "dziominpavel"  # аккаунт владельца (задача 5.3)
@@ -1061,6 +1064,10 @@ BASE_TEMPLATE = """<!DOCTYPE html>
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="{og_type}">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{og_image}">
+  <meta property="og:image:alt" content="AppMarket">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{og_image}">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0b10">
   <link rel="icon" type="image/svg+xml" href="{root}favicon.svg">
@@ -1175,7 +1182,7 @@ ABOUT_TEMPLATE = """    <div class="about-body">
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#2563eb"/>
   <text x="32" y="44" font-family="system-ui, sans-serif" font-size="36" font-weight="700"
-        text-anchor="middle" fill="#ffffff">М</text>
+        text-anchor="middle" fill="#ffffff">A</text>
 </svg>
 """
 
@@ -1188,12 +1195,14 @@ def analytics_html() -> str:
 
 
 def render_page(*, title: str, description: str, canonical: str, content: str,
-                root: str, og_type: str = "website", scripts: str = "") -> str:
+                root: str, og_type: str = "website", scripts: str = "",
+                og_image: str = OG_IMAGE_URL) -> str:
     return BASE_TEMPLATE.format(
         title=esc(title),
         description=esc(description),
         canonical=esc(canonical),
         og_type=og_type,
+        og_image=esc(og_image),
         root=root,
         content=content,
         analytics=analytics_html(),

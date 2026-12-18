@@ -67,6 +67,7 @@ def main(root: str = "_site") -> int:
                 "meta charset": 'charset="utf-8"' in text,
                 "meta description": 'name="description"' in text,
                 "og:title": "og:title" in text,
+                "og:image": 'property="og:image"' in text,
                 "viewport": 'name="viewport"' in text,
                 "favicon": 'rel="icon"' in text,
                 "nav: О проекте": "О проекте" in text,
@@ -109,6 +110,15 @@ def main(root: str = "_site") -> int:
         print("favicon.svg: OK (буквенный, локальный)")
     else:
         print("favicon.svg: FAIL")
+        ok = False
+
+    # og:image отдаётся локально и это настоящий PNG (превью ссылки в мессенджерах)
+    og_image = base / "static" / "img" / "og-image.png"
+    og_bytes = og_image.read_bytes() if og_image.exists() else b""
+    if og_bytes.startswith(b"\x89PNG"):
+        print("og-image.png: OK (локальная картинка превью)")
+    else:
+        print("og-image.png: FAIL")
         ok = False
 
     print("ALL OK" if ok else "FAIL")
