@@ -1114,7 +1114,7 @@ INDEX_TEMPLATE = """    <section class="hero">
           <img class="hero-logo" src="static/img/logo.png" alt="" width="96" height="96">
           <h1>AppMarket</h1>
         </div>
-        <p class="lead">Каталог бесплатных приложений: Android, Windows и веб. Скачивайте готовые сборки.</p>
+        <p class="lead">Бесплатные приложения для повседневной жизни: Android, Windows и веб. Скачивайте и пользуйтесь сразу.</p>
       </div>
       <div class="filters" role="group" aria-label="Фильтр каталога">
         <button class="filter is-active" type="button" data-filter="all">Все <span class="filter-count">{all_count}</span></button>
@@ -1279,9 +1279,10 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
                                   android=n_android, windows=n_windows,
                                   web_filter=web_filter)
     write_page(os.path.join(out_dir, "index.html"),
-               render_page(title="AppMarket — каталог для скачивания",
-                           description="Каталог готовых приложений: версии, размеры и кнопки "
-                                       "скачивания из GitHub Releases.",
+               render_page(title="AppMarket — бесплатные приложения для Android, Windows и веба",
+                           description="Бесплатные приложения для Android, Windows и веба: карты, музыка, "
+                                       "финансы, тренировки и инструменты на каждый день. "
+                                       "Скачайте нужное в один клик.",
                            canonical=f"{SITE_URL}/", content=index, root="",
                            scripts='<script src="static/js/filter.js" defer></script>\n'
                                    '<script src="static/js/card-modal.js" defer></script>'))
