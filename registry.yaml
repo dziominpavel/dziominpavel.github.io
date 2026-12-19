@@ -29,7 +29,7 @@ web:
     title: Benchmark
     description: "Личный рейтинг языковых моделей по публичным оценкам Artificial Analysis — с весами под мои задачи. На этих страницах — итоговый рейтинг и карточки моделей с историей: всё доступно в браузере для чтения, а данные обновляются автоматически."
     build: python tools/export_web.py  # полный read-only слепок консоли (change static-mirror-export)
-    data: data/index.json  # копируется рядом со страницей; дата карточки — из updated
+    data: data/index.json  # копируется рядом со страницей; дата карточки записи со сборкой — из HEAD клона источника
   instagram-tracker:
     repo: dziominpavel/InstagramTracker
     title: InstagramTracker Web
