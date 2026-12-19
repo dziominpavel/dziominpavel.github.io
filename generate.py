@@ -1111,7 +1111,7 @@ BASE_TEMPLATE = """<!DOCTYPE html>
 INDEX_TEMPLATE = """    <section class="hero">
       <div class="hero-text">
         <div class="hero-title">
-          <img class="hero-logo" src="static/img/logo.png" alt="" width="96" height="96">
+          <span class="hero-logo-glow"><span class="hero-logo-shine"><img class="hero-logo" src="static/img/logo.png" alt="" width="96" height="96"></span></span>
           <h1 aria-label="AppMarket"><span class="hero-shine" data-text="AppMarket" aria-hidden="true">AppMarket</span></h1>
         </div>
         <p class="lead">Бесплатные приложения для повседневной жизни: Android, Windows и веб. Скачивайте и пользуйтесь сразу.</p>
