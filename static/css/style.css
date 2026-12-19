@@ -33,7 +33,8 @@
   --accent-strong: #1d4ed8;
   --grad-cta: linear-gradient(135deg, #1d4ed8, #4f46e5);
   --grad-cta-hover: linear-gradient(135deg, #1e40af, #4338ca);
-  --grad-title: linear-gradient(120deg, #60a5fa, #a78bfa, #818cf8);
+  --grad-title: repeating-linear-gradient(135deg, #60a5fa 0%, #818cf8 12.5%, #22d3ee 25%, #818cf8 37.5%, #60a5fa 50%);
+  --grad-shine: linear-gradient(115deg, transparent 38%, rgba(34, 211, 238, 0.30) 46%, rgba(165, 243, 252, 0.60) 50%, rgba(34, 211, 238, 0.30) 54%, transparent 62%);
   --focus: #7dd3fc;
 
   /* платформы */
@@ -93,7 +94,8 @@
   --muted: #55606d;
 
   --accent: #1d4ed8;
-  --grad-title: linear-gradient(120deg, #1d4ed8, #4338ca, #6d28d9);
+  --grad-title: repeating-linear-gradient(135deg, #1d4ed8 0%, #4338ca 12.5%, #0891b2 25%, #4338ca 37.5%, #1d4ed8 50%);
+  --grad-shine: linear-gradient(115deg, transparent 38%, rgba(8, 145, 178, 0.22) 46%, rgba(34, 211, 238, 0.42) 50%, rgba(8, 145, 178, 0.22) 54%, transparent 62%);
   --focus: #1d4ed8;
 
   --android: #166534;
@@ -344,11 +346,13 @@ p { margin: 0 0 var(--sp-3); }
   font-size: var(--fs-2xl);
   margin-bottom: var(--sp-3);
   background: var(--grad-title);
-  /* перелив: градиент шире элемента и медленно ездит туда-сюда;
-   * alternate + ease-in-out — без шва и без рывка на развороте,
+  /* перелив градиента: repeating-градиент 135° с периодом в половину
+   * градиентной линии; фон 200%x200%, сдвиг позиции (100%,100%) -> (0,0)
+   * сдвигает картинку ровно на один период вдоль оси — цикл бесшовный,
+   * градиент течёт по диагонали с постоянной скоростью (linear).
    * prefers-reduced-motion глобально отключает animation (см. выше) */
-  background-size: 200% auto;
-  animation: hero-title-flow 9s ease-in-out infinite alternate;
+  background-size: 200% 200%;
+  animation: hero-title-flow 10s linear infinite;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -356,8 +360,36 @@ p { margin: 0 0 var(--sp-3); }
 }
 
 @keyframes hero-title-flow {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
+  from { background-position: 100% 100%; }
+  to { background-position: 0% 0%; }
+}
+
+/* блик поверх заголовка: второй слой того же текста (::after с
+ * data-text) своей скоростью проходит слева направо и замирает
+ * с паузой; span сам скрыт от AT (имя даёт aria-label у h1) */
+.hero-shine {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-shine::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  background: var(--grad-shine);
+  background-size: 220% auto;
+  background-position: 120% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hero-title-shine 6.5s ease-in-out infinite;
+}
+
+@keyframes hero-title-shine {
+  0% { background-position: 120% 50%; }
+  38% { background-position: -20% 50%; }
+  100% { background-position: -20% 50%; }
 }
 
 /* внутри flex-строки отступ снизу задаёт сама строка, а не h1 */
