@@ -344,10 +344,20 @@ p { margin: 0 0 var(--sp-3); }
   font-size: var(--fs-2xl);
   margin-bottom: var(--sp-3);
   background: var(--grad-title);
+  /* перелив: градиент шире элемента и медленно ездит туда-сюда;
+   * alternate + ease-in-out — без шва и без рывка на развороте,
+   * prefers-reduced-motion глобально отключает animation (см. выше) */
+  background-size: 200% auto;
+  animation: hero-title-flow 9s ease-in-out infinite alternate;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   width: fit-content;
+}
+
+@keyframes hero-title-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
 }
 
 /* внутри flex-строки отступ снизу задаёт сама строка, а не h1 */
