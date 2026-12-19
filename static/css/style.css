@@ -548,6 +548,18 @@ p { margin: 0 0 var(--sp-3); }
 .grid .card:nth-child(7) { animation-delay: 270ms; }
 .grid .card:nth-child(8) { animation-delay: 315ms; }
 .grid .card:nth-child(9) { animation-delay: 360ms; }
+.grid .card:nth-child(10) { animation-delay: 405ms; }
+.grid .card:nth-child(11) { animation-delay: 450ms; }
+.grid .card:nth-child(12) { animation-delay: 495ms; }
+.grid .card:nth-child(13) { animation-delay: 540ms; }
+.grid .card:nth-child(14) { animation-delay: 585ms; }
+.grid .card:nth-child(15) { animation-delay: 630ms; }
+.grid .card:nth-child(16) { animation-delay: 675ms; }
+.grid .card:nth-child(17) { animation-delay: 720ms; }
+.grid .card:nth-child(18) { animation-delay: 765ms; }
+.grid .card:nth-child(19) { animation-delay: 810ms; }
+.grid .card:nth-child(20) { animation-delay: 855ms; }
+.grid .card:nth-child(n+21) { animation-delay: 900ms; }
 
 /* Подъём — только hover-эффект. :focus-within здесь нельзя: после закрытия
  * увеличенной карточки фокус возвращается на шапку (card-modal.js), и плитка
@@ -600,6 +612,75 @@ p { margin: 0 0 var(--sp-3); }
 .card-icon { width: 56px; height: 56px; flex: none; }
 .app-icon,
 .card-expanded .card-icon { width: 96px; height: 96px; flex: none; }
+
+/* Блик на иконке карточки: скошенная полоса на ::after обёртки едет
+ * через плитку transform'ом. Волна — одна итерация при первой загрузке
+ * с задержкой по порядку карточки; дальше полосу двигает только
+ * переход при наведении/фокусе (ниже). Базовая позиция полосы — вне
+ * плитки, поэтому без анимаций (reduced-motion/no-JS) блика нет. */
+.card-icon-shine {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-icon-shine::after {
+  --card-shine-from: translateX(-170%) skewX(-18deg);
+  --card-shine-to: translateX(270%) skewX(-18deg);
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: var(--card-shine-from);
+  pointer-events: none;
+}
+
+.grid .card .card-icon-shine::after {
+  animation: card-icon-wave 0.91s linear 1;
+}
+
+@keyframes card-icon-wave {
+  from { transform: var(--card-shine-from); }
+  to { transform: var(--card-shine-to); }
+}
+
+/* задержки волны: шаг 0,5 с по порядку карточек в сетке. nth-child
+ * считает все карточки DOM, включая скрытые фильтром, — волна блика
+ * идёт только при первой загрузке (все видимы), поэтому filter.js
+ * эти задержки не пересчитывает (в отличие от волны card-in на 45 мс) */
+.grid .card:nth-child(1) .card-icon-shine::after { animation-delay: 0s; }
+.grid .card:nth-child(2) .card-icon-shine::after { animation-delay: 0.5s; }
+.grid .card:nth-child(3) .card-icon-shine::after { animation-delay: 1s; }
+.grid .card:nth-child(4) .card-icon-shine::after { animation-delay: 1.5s; }
+.grid .card:nth-child(5) .card-icon-shine::after { animation-delay: 2s; }
+.grid .card:nth-child(6) .card-icon-shine::after { animation-delay: 2.5s; }
+.grid .card:nth-child(7) .card-icon-shine::after { animation-delay: 3s; }
+.grid .card:nth-child(8) .card-icon-shine::after { animation-delay: 3.5s; }
+.grid .card:nth-child(9) .card-icon-shine::after { animation-delay: 4s; }
+.grid .card:nth-child(10) .card-icon-shine::after { animation-delay: 4.5s; }
+.grid .card:nth-child(11) .card-icon-shine::after { animation-delay: 5s; }
+.grid .card:nth-child(12) .card-icon-shine::after { animation-delay: 5.5s; }
+.grid .card:nth-child(n+13) .card-icon-shine::after { animation-delay: 6s; }
+
+/* блик по наведению/фокусу: transition только в активном состоянии,
+ * чтобы при уходе курсора полоса не ехала обратно */
+.grid .card:hover .card-icon-shine::after,
+.grid .card-head:focus-visible .card-icon-shine::after {
+  transition: transform 0.7s ease;
+  transform: var(--card-shine-to);
+}
+
+/* после первого переключения фильтра волна блика больше не играет:
+   filter.js ставит .shine-done сетке, иначе вернувшаяся из
+   display:none карточка перезапустила бы свою анимацию не по порядку */
+.grid.shine-done .card .card-icon-shine::after {
+  animation: none;
+}
 
 .card-title { display: flex; flex-direction: column; min-width: 0; }
 

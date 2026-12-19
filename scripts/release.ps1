@@ -564,7 +564,11 @@ try {
     $ghOut = & gh release create $Tag @Staged --title $Tag --verify-tag --notes-file $NotesFile 2>&1
     if ($LASTEXITCODE -ne 0) {
         $ghError = ($ghOut -join " ")
-        & git push --delete origin $Tag 2>&1 | Out-Null
+        $null = & git push --delete origin $Tag 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            & git tag -d $Tag | Out-Null
+            Fail "gh release create завершился ошибкой; локальный тег удалён, но тег на origin удалить не удалось — уберите его вручную (git push --delete origin $Tag), иначе повторный релиз упрётся в существующий тег. Причина: $ghError"
+        }
         & git tag -d $Tag | Out-Null
         Fail "gh release create завершился ошибкой, тег откачен. Причина: $ghError"
     }

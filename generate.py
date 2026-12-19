@@ -801,11 +801,14 @@ def letter_placeholder(name: str, size: str = "48") -> str:
     )
 
 
+def _card_icon_shine(html: str) -> str:
+    """Обёртка блика вокруг иконки карточки сетки (см. .card-icon-shine в CSS)."""
+    return f'<span class="card-icon-shine">{html}</span>'
+
+
 def app_icon_html(card: dict, css_class: str, size: str = "48", root: str = "") -> str:
-    if card.get("icon_missing") or not card["store"].get("icon"):
-        return letter_placeholder(card["store"]["name"], size)
     variants = card.get("icon_variants") or []
-    if not variants:
+    if card.get("icon_missing") or not card["store"].get("icon") or not variants:
         return letter_placeholder(card["store"]["name"], size)
     src = f'{root}{card["slug"]}/{variants[0]["name"]}'
     srcset = ", ".join(
@@ -888,7 +891,7 @@ def card_html(card: dict) -> str:
     # Один URL страницы приложения: шапка в сетке и data-detail модалки («Подробнее»).
     detail_url = f"{card['slug']}/"
     head = f"""<a class="card-head" href="{esc(detail_url)}">
-        {app_icon_html(card, 'card-icon', '64')}
+        {_card_icon_shine(app_icon_html(card, 'card-icon', '64'))}
         <span class="card-title">
           <span class="card-name">{esc(store['name'])}</span>
           <span class="card-meta">v{esc(card['version'])} · {fmt_size(card['size'])} · обновлено {fmt_date(card['date'])}</span>
@@ -927,7 +930,7 @@ def web_card_html(web_card: dict) -> str:
     url = esc(f'apps/{web_card["slug"]}/')
     repo_url = esc(f"https://github.com/{web_card['repo']}")
     head = f"""<a class="card-head" href="{url}">
-        {web_icon_html(web_card)}
+        {_card_icon_shine(web_icon_html(web_card))}
         <span class="card-title">
           <span class="card-name">{esc(web_card['title'])}</span>
           <span class="card-meta">Обновлено {fmt_date(web_card['date'])}</span>

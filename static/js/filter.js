@@ -14,10 +14,15 @@
   var bs = document.querySelectorAll('.filter');
   var cs = document.querySelectorAll('.grid .card');
   var e = document.getElementById('empty-state');
+  var grid = document.querySelector('.grid');
   bs.forEach(function (b) {
     b.onclick = function () {
       bs.forEach(function (x) { x.classList.remove('is-active'); });
       b.classList.add('is-active');
+      // Волна блика по иконкам — только при первой загрузке: гасим её
+      // навсегда, иначе карточка, вернувшаяся из display:none,
+      // перезапустит свою анимацию не по порядку сетки (см. .shine-done).
+      if (grid) grid.classList.add('shine-done');
       var f = b.dataset.filter, n = 0, visible = [];
       cs.forEach(function (c) {
         var ok = f === 'all' ||

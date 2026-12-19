@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from generate import (  # noqa: E402
     MAX_RELEASE_PAGES,
     SITE_URL,
+    app_icon_html,
     card_html,
     collect_projects,
     collect_web_projects,
@@ -40,6 +41,7 @@ from generate import (  # noqa: E402
     sum_download_count,
     validate_project,
     web_card_html,
+    web_icon_html,
 )
 
 
@@ -1468,6 +1470,55 @@ def test_og_image_preview():
     print("ok: og:image превью на главной/приложении/о проекте, PNG 1200x630 в _site")
 
 
+def test_card_icon_shine_wrapper():
+    """Блик иконок карточек: builders шапки оборачивают иконку и заглушку
+    в card-icon-shine; сами функции иконок и страница приложения — без неё."""
+    wrap = '<span class="card-icon-shine">'
+    native = {
+        "slug": "demo",
+        "store": {"name": "Demo", "icon": "icon.png"},
+        "icon_variants": [
+            {"name": "icon-96.webp", "width": 96, "height": 96},
+            {"name": "icon-192.webp", "width": 192, "height": 192},
+        ],
+    }
+    missing = {
+        "slug": "demo",
+        "store": {"name": "Demo", "icon": None},
+        "icon_variants": [],
+    }
+    web = {"slug": "demo-web", "title": "DemoWeb", "icon": "icon.png"}
+    web_missing = {"slug": "demo-web", "title": "DemoWeb", "icon": None}
+
+    # Листья иконок — голые; обёртку ставит только сборка шапки карточки.
+    assert app_icon_html(native, "card-icon", "64").startswith(
+        '<img class="card-icon"')
+    assert app_icon_html(missing, "card-icon", "64").startswith(
+        '<span class="letter')
+    app_page = app_icon_html(native, "app-icon", "96")
+    assert app_page.startswith('<img class="app-icon"'), app_page
+    assert "card-icon-shine" not in app_page, app_page
+    assert web_icon_html(web).startswith('<img class="card-icon"')
+    assert web_icon_html(web_missing).startswith('<span class="letter')
+
+    card = _fake_release_card("demo", "2026-05-01T10:00:00Z", ".")
+    card["store"]["icon"] = "assets/icon.png"
+    card["icon_variants"] = native["icon_variants"]
+    assert wrap + '<img class="card-icon"' in card_html(card)
+
+    card_ph = _fake_release_card("demo", "2026-05-01T10:00:00Z", ".")
+    assert wrap + '<span class="letter' in card_html(card_ph)
+
+    web_full = {**web, "repo": "demo/web", "description": "Веб-приложение.",
+                "date": "2026-05-01T10:00:00Z"}
+    assert wrap + '<img class="card-icon"' in web_card_html(web_full)
+    web_ph_full = {**web_missing, "repo": "demo/web",
+                   "description": "Веб-приложение.",
+                   "date": "2026-05-01T10:00:00Z"}
+    assert wrap + '<span class="letter' in web_card_html(web_ph_full)
+    print("ok: обёртка блика card-icon-shine — в шапках обоих типов карточек (иконка и заглушка), страницы приложения не касается")
+
+
 if __name__ == "__main__":
     test_validate_ok()
     test_validate_broken_no_crash()
@@ -1500,4 +1551,5 @@ if __name__ == "__main__":
     test_collect_downloads_aggregate_and_fallback()
     test_card_detail_modal_markup()
     test_og_image_preview()
+    test_card_icon_shine_wrapper()
     print("ALL PASS")

@@ -56,6 +56,9 @@ jobs:
       - name: Юнит-тесты release-скрипта
         run: python tests/test_release_phases.py
 
+      - name: Тесты check-version
+        run: python tests/test_check_version.py
+
       - name: Генерация витрины
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
