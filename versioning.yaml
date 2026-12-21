@@ -90,6 +90,16 @@ projects:
     changelog: CHANGELOG.md
     release: false
 
+  # Статика для витрины: нет артефактов и GitHub Releases, публикация —
+  # сборка витрины из закоммиченного состояния, релиз — тег vX.Y.Z.
+  wildbelarus:
+    repo: dziominpavel/WildBelarus
+    path: ../wildbelarus
+    track: release
+    version_file: version
+    changelog: CHANGELOG.md
+    release: false
+
   personaldata:
     repo: dziominpavel/PersonalData
     path: ../PersonalData
