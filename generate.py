@@ -971,24 +971,87 @@ def gallery_html(card: dict) -> str:
     previews = card.get("previews") or []
     if not previews:
         return preview_html()
-    items = []
-    for index, preview in enumerate(previews, start=1):
+    name = card["store"]["name"]
+
+    def shot_img(preview: dict, index: int, sizes: str, alt: str,
+                 cls: str = "") -> str:
         variants = preview["variants"]
         src = variants[0]["name"]
         srcset = ", ".join(
             f'{variant["name"]} {variant["width"]}w' for variant in variants)
-        items.append(
-            f'<a class="shot" href="{esc(preview["full"])}" target="_blank" rel="noopener">'
-            f'<img src="{esc(src)}" srcset="{esc(srcset)}" '
-            f'sizes="(max-width: 520px) 90vw, (max-width: 900px) 45vw, 240px" '
+        class_attr = f' class="{cls}"' if cls else ""
+        return (
+            f'<img{class_attr} src="{esc(src)}" srcset="{esc(srcset)}" '
+            f'sizes="{esc(sizes)}" '
             f'width="{preview["width"]}" height="{preview["height"]}" '
-            f'alt="Скриншот {index} приложения {esc(card["store"]["name"])}" '
-            f'loading="lazy" decoding="async"></a>'
-        )
-    if not items:
-        return preview_html()
-    return '<section class="gallery"><h2>Скриншоты</h2>\n      <div class="shots">\n      \
-' + "\n      ".join(items) + "\n      </div>\n    </section>"
+            f'alt="{esc(alt)}" '
+            f'loading="lazy" decoding="async">')
+
+    if len(previews) == 1:
+        preview = previews[0]
+        item = (
+            f'<a class="shot" href="{esc(preview["full"])}" '
+            f'target="_blank" rel="noopener">'
+            + shot_img(preview, 1,
+                       "(max-width: 520px) 90vw, (max-width: 900px) 45vw, 240px",
+                       f"Скриншот 1 приложения {name}")
+            + "</a>")
+        return ('<section class="gallery"><h2>Скриншоты</h2>\n      '
+                f'<div class="shots">\n      {item}\n      </div>\n    </section>')
+
+    # Встроенный просмотр (как D1 в Wild Belarus): увеличенная копия сверху,
+    # ряд миниатюр снизу; переключение — gallery.js на месте, без JS миниатюры
+    # остаются ссылками на полный вариант.
+    total = len(previews)
+    first = previews[0]
+    thumbs = []
+    for index, preview in enumerate(previews, start=1):
+        alt = f"Скриншот {index} приложения {name}"
+        variants = preview["variants"]
+        src = variants[0]["name"]
+        srcset = ", ".join(
+            f'{variant["name"]} {variant["width"]}w' for variant in variants)
+        active = " is-active" if index == 1 else ""
+        pressed = "true" if index == 1 else "false"
+        thumbs.append(
+            f'<a class="gallery-thumb{active}" '
+            f'href="{esc(preview["full"])}" target="_blank" rel="noopener" '
+            f'data-index="{index - 1}" data-src="{esc(src)}" '
+            f'data-srcset="{esc(srcset)}" data-width="{preview["width"]}" '
+            f'data-height="{preview["height"]}" data-alt="{esc(alt)}" '
+            f'aria-label="{esc(alt)}" aria-pressed="{pressed}">'
+            + shot_img(preview, index,
+                       "(max-width: 600px) 96px, 180px", "")
+            + "</a>")
+    nav = (
+        '<button class="icon-btn gallery-nav gallery-prev" type="button" '
+        'aria-label="Предыдущий скриншот"><svg viewBox="0 0 24 24" width="20" '
+        'height="20" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="m14.5 5.5-6 6.5 6 6.5"/></svg></button>\n      '
+        '<button class="icon-btn gallery-nav gallery-next" type="button" '
+        'aria-label="Следующий скриншот"><svg viewBox="0 0 24 24" width="20" '
+        'height="20" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="m9.5 5.5 6 6.5-6 6.5"/></svg></button>')
+    main = shot_img(first, 1, "(max-width: 600px) 92vw, 720px",
+                    f"Скриншот 1 приложения {name}", cls="gallery-main")
+    return (
+        '<section class="gallery" data-gallery><h2>Скриншоты</h2>\n'
+        '      <div class="gallery-stage">\n'
+        f'        <a class="gallery-full" href="{esc(first["full"])}" '
+        'target="_blank" rel="noopener" '
+        f'aria-label="Открыть скриншот 1 полностью в новой вкладке" '
+        'title="Открыть полностью">\n'
+        f'          {main}\n'
+        '        </a>\n'
+        f'        {nav}\n'
+        f'        <span class="gallery-count" aria-live="polite">1 / {total}</span>\n'
+        '      </div>\n'
+        '      <div class="gallery-thumbs">\n'
+        + "\n".join(f"        {thumb}" for thumb in thumbs)
+        + '\n      </div>\n'
+        '    </section>')
 
 
 # Тело релиза: жирная метка категории целиком -> заголовок блока, буллет ->
@@ -1297,6 +1360,10 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
         if store.get("requirements"):
             requirements = (f'<p class="requirements"><strong>Системные требования:</strong> '
                             f'{esc(store["requirements"])}</p>')
+        gallery = gallery_html(card)
+        gallery_script = (
+            '<script src="../static/js/gallery.js" defer></script>'
+            if len(card.get("previews") or []) > 1 else "")
         app = APP_TEMPLATE.format(
             root="../",
             name=esc(store["name"]),
@@ -1311,14 +1378,15 @@ def render_site(cards: list[dict], web_cards: list[dict], out_dir: str) -> list[
             notice=windows_notice_html(card),
             buttons=buttons_html(card, big=True),
             repo_url=esc(f"https://github.com/{card['repo']}"),
-            gallery=gallery_html(card),
+            gallery=gallery,
         )
         write_page(os.path.join(out_dir, card["slug"], "index.html"),
                    render_page(title=f"{store['name']} — скачать для "
                                      f"{', '.join(PLATFORM_TITLES[p] for p in card['platforms'])}",
                                description=store["description"],
                                canonical=f"{SITE_URL}/{card['slug']}/",
-                               content=app, root="../", og_type="website"))
+                               content=app, root="../", og_type="website",
+                               scripts=gallery_script))
         pages.append(card["slug"])
 
     # --- веб-приложения: /apps/<slug>/ (D1: успех копирования = всё) --------

@@ -743,6 +743,61 @@ def test_image_derivatives_render():
     print("ok: производные WebP, только они в _site, srcset/размеры в разметке")
 
 
+def test_gallery_inline_viewer():
+    """Галерея ≥2: крупная копия + миниатюры + gallery.js; 1 кадр — без них."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = make_project(tmp, screenshots=3)
+        for i in (1, 2, 3):
+            make_image(os.path.join(proj, "screenshots", f"shot{i}.png"),
+                       (1080, 2400))
+        card = _fake_release_card("fogmap", "2026-05-01T10:00:00Z", proj)
+        card["store"]["icon"] = "assets/icon.png"
+        card["icon_missing"] = False
+        card["screenshots"] = ["shot1.png", "shot2.png", "shot3.png"]
+        os.chdir(root)
+        try:
+            out = os.path.join(tmp, "site")
+            render_site([card], [], out)
+        finally:
+            os.chdir(cwd)
+        with open(os.path.join(out, "fogmap", "index.html"),
+                  encoding="utf-8") as fh:
+            page = fh.read()
+        assert "data-gallery" in page, page
+        assert 'class="gallery-main"' in page, page
+        assert ">1 / 3<" in page, page
+        assert page.count('data-index="') == 3, page.count('data-index="')
+        assert 'data-src="screenshots/shot-02-540.webp"' in page, page
+        assert 'href="screenshots/shot-03-1080.webp"' in page, page
+        assert "gallery-prev" in page and "gallery-next" in page, page
+        assert '<script src="../static/js/gallery.js" defer></script>' in page, page
+        with open(os.path.join(out, "index.html"), encoding="utf-8") as fh:
+            home = fh.read()
+        assert "gallery.js" not in home, home
+
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = make_project(tmp, screenshots=1)
+        card = _fake_release_card("fogmap", "2026-05-01T10:00:00Z", proj)
+        card["store"]["icon"] = "assets/icon.png"
+        card["icon_missing"] = False
+        card["screenshots"] = ["shot1.png"]
+        os.chdir(root)
+        try:
+            out = os.path.join(tmp, "site")
+            render_site([card], [], out)
+        finally:
+            os.chdir(cwd)
+        with open(os.path.join(out, "fogmap", "index.html"),
+                  encoding="utf-8") as fh:
+            page = fh.read()
+        assert "data-gallery" not in page, page
+        assert "gallery.js" not in page, page
+        assert 'class="shot"' in page, page
+    print("ok: галерея ≥2 — встроенный просмотр со скриптом, 1 кадр — прежняя разметка")
+
+
 def test_image_derivatives_no_upscale():
     """2.1: исходник меньше целевой ширины не увеличивается."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1534,6 +1589,7 @@ if __name__ == "__main__":
     test_web_build_failures()
     test_sort_by_date_desc()
     test_image_derivatives_render()
+    test_gallery_inline_viewer()
     test_image_derivatives_no_upscale()
     test_broken_images_fallbacks()
     test_preview_fallback_and_single_preview()
