@@ -2,13 +2,13 @@ name: build-site
 
 # Витрина «AppMarket»: автосборка статики из GitHub Releases проектов.
 # Триггеры: событие (релиз приложения или пуш web-статики -> repository_dispatch),
-# cron-подстраховка (два слота: пропущенный запуск ловит соседний), push реестра
+# cron-подстраховка (два запуска в сутки: 02:17 и 14:17 UTC), push реестра
 # и шаблонов (новый проект/правка данных), ручной запуск.
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
-    - cron: "17,47 * * * *"
+    - cron: "17 2 * * *"
+    - cron: "17 14 * * *"
   repository_dispatch:
     types: [app-released, web-updated]
   push:
