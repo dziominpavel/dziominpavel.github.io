@@ -80,7 +80,8 @@ projects:
     changelog: CHANGELOG.md
     release: false
 
-  # GitHub Releases публикуются вручную: тег vX.Y.Z, заметки из changelog.
+  # GitHub Release создаётся автоматически workflow по тегу vX.Y.Z из
+  # пользовательской сводки changelog (скрипт в репозитории проекта).
   # Release-скрипт не разносится: версия в pyproject.toml, артефактов нет.
   benchmark:
     repo: dziominpavel/Benchmark
@@ -90,8 +91,9 @@ projects:
     changelog: CHANGELOG.md
     release: false
 
-  # Статика для витрины: нет артефактов и GitHub Releases, публикация —
-  # сборка витрины из закоммиченного состояния, релиз — тег vX.Y.Z.
+  # Статика для витрины: публикация — сборка витрины из закоммиченного
+  # состояния, релиз — тег vX.Y.Z; GitHub Release по тегу создаётся
+  # автоматически workflow из сводки changelog. Артефактов нет.
   wildbelarus:
     repo: dziominpavel/WildBelarus
     path: ../wildbelarus
